@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wheel Randomizer</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  body {
+    background: radial-gradient(circle, #222 0%, #111 100%);
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+  canvas {
+    border-radius: 50%;
+    margin-bottom: 20px;
+  }
+  button {
+    background: #ff4b5c;
+    border: none;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover {
+    background: #ff1c3d;
+  }
+  h2 {
+    margin-top: 20px;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<canvas id="wheel" width="400" height="400"></canvas>
+<button id="spinBtn">SPIN 🎡</button>
+<h2 id="result"></h2>
+<script>
+const names = ["JRM", "Riley", "Jesse", "Deb", "Isaac"];
+const colors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93"];
+const wheel = document.getElementById('wheel');
+const ctx = wheel.getContext('2d');
+const spinBtn = document.getElementById('spinBtn');
+const result = document.getElementById('result');
+let startAngle = 0;
+const arc = Math.PI * 2 / names.length;
+let spinAngle = 0;
+let spinning = false;
+
+function drawWheel() {
+  for (let i = 0; i < names.length; i++) {
+    const angle = startAngle + i * arc;
+    ctx.beginPath();
+    ctx.fillStyle = colors[i];
+    ctx.moveTo(200, 200);
+    ctx.arc(200, 200, 200, angle, angle + arc);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(200, 200);
+    ctx.rotate(angle + arc / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 20px Poppins';
+    ctx.fillText(names[i], 180, 10);
+    ctx.restore();
+  }
+}
+
+function spin() {
+  if (spinning) return;
+  spinning = true;
+  result.textContent = '';
+  let spinTime = 0;
+  const spinTimeTotal = Math.random() * 3000 + 4000;
+  const spinAngleStart = Math.random() * 10 + 10;
+
+  function rotateWheel() {
+    spinTime += 30;
+    if (spinTime >= spinTimeTotal) {
+      stopRotateWheel();
+      return;
+    }
+    const easeOut = spinAngleStart * (1 - spinTime / spinTimeTotal) ** 2;
+    startAngle += (easeOut * Math.PI / 180);
+    drawWheel();
+    requestAnimationFrame(rotateWheel);
+  }
+
+  function stopRotateWheel() {
+    const degrees = startAngle * 180 / Math.PI + 90;
+    const arcd = arc * 180 / Math.PI;
+    const index = Math.floor((360 - (degrees % 360)) / arcd) % names.length;
+    result.textContent = `🎉 Winner: ${names[index]}!`;
+    spinning = false;
+    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+  }
+
+  rotateWheel();
+}
+
+spinBtn.addEventListener('click', spin);
+drawWheel();
+</script>
+</body>
+</html>
